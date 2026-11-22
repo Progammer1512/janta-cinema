@@ -1,5 +1,10 @@
 # Logs
 logs
+# Environment variables (Security - Never push keys to GitHub)
+.env
+backend/.env
+frontend/.env
+.env.local
 *.log
 npm-debug.log*
 yarn-debug.log*
