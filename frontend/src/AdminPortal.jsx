@@ -65,16 +65,24 @@ export default function AdminPortal({ movie, setMovie }) {
     );
   }
 
-  const handleSaveAdmin = async (e) => {
+const handleSaveAdmin = async (e) => {
     e.preventDefault();
-    try {
-      const res = await axios.put(`${API}/admin/movie`, editForm);
-      setMovie(res.data.movie);
-    } catch {
-      setMovie(editForm);
+    // Agar user ne sirf filename likha hai (jaise movie-poster.jpg), to aage '/' laga dein
+    let cleanPoster = (editForm.posterUrl || '').trim();
+    if (cleanPoster && !cleanPoster.startsWith('http') && !cleanPoster.startsWith('/')) {
+      cleanPoster = '/' + cleanPoster;
     }
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+    const payload = { ...editForm, posterUrl: cleanPoster || '/movie-poster.jpg' };
+
+    try {
+      const res = await axios.put(`${API}/admin/movie`, payload);
+      setMovie(res.data.movie);
+      setEditForm(res.data.movie);
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3000);
+    } catch (err) {
+      alert('Save Error: ' + (err.response?.data?.error || err.message));
+    }
   };
 
   return (
@@ -157,14 +165,15 @@ export default function AdminPortal({ movie, setMovie }) {
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1.5">Poster URL</label>
-              <input
-                type="text"
-                value={editForm.posterUrl}
-                onChange={(e) => setEditForm({ ...editForm, posterUrl: e.target.value })}
-                className="w-full neu-pressed rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
-              />
-            </div>
+  <label className="text-xs text-zinc-400 block mb-1.5">Poster Image (from public/ folder)</label>
+  <input
+    type="text"
+    placeholder="/movie-poster.jpg"
+    value={editForm.posterUrl}
+    onChange={(e) => setEditForm({ ...editForm, posterUrl: e.target.value })}
+    className="w-full neu-pressed rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+  />
+</div>
             <div>
               <label className="text-xs text-zinc-400 block mb-1.5">Uniform Ticket Rate (₹)</label>
               <input

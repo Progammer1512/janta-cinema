@@ -26,7 +26,7 @@ const FALLBACK_MOVIE = {
   city: 'Reengus, Jaipur, Rajasthan',
   title: 'Ramayana',
   tagline: 'Experience the Epic Saga on the Biggest Single Screen in Reengus',
-  posterUrl: 'https://images.unsplash.com/photo-1604514628550-37477afdf4e3?auto=format&fit=crop&w=800&q=85',
+  posterUrl: '/movie-poster.jpg',
   genre: 'Epic • Mythological • Drama',
   duration: '3h 10m',
   language: 'Hindi (Dolby Digital)',
