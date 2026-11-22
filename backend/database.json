@@ -1,0 +1,195 @@
+{
+  "movie": {
+    "theaterName": "S. Kumar's Janta Cinema",
+    "established": "Since 1981",
+    "city": "Reengus, Jaipur, Rajasthan",
+    "title": "Ramayana",
+    "tagline": "Experience the Epic Saga on the Biggest Screen in Reengus",
+    "posterUrl": "https://scontent.fjai10-1.fna.fbcdn.net/v/t39.30808-6/595077916_1402868814743448_3376601221635432795_n.jpg?stp=cp6_dst-jpg_tt6&cstp=mx1170x1556&ctp=s1170x1556&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=hnJAJ2Yl8GIQ7kNvwE53wvy&_nc_oc=AdpmgBpIJbzpA_qdgKmOZxQK5ECNw75av6_6Q_jLqP-KyN0NOoXFD8gAX-gjY8vpHNU&_nc_zt=23&_nc_ht=scontent.fjai10-1.fna&_nc_gid=YMmNwAfVZTvkmUzYGulT6A&_nc_ss=7b289&oh=00_AQTjSzHZkLQCXP4-HLK3w3sf5bVyzUm8ECPhu4P4M1kx7w&oe=6B0896FD",
+    "bannerUrl": "/janta-cinema.jpg",
+    "genre": "Epic • Mythological • Drama",
+    "duration": "3h 10m",
+    "language": "Hindi (Dolby Digital)",
+    "certificate": "U",
+    "storyline": "Witness the timeless epic of Lord Rama, Sita, and Lakshmana brought to life on the grand single screen of S. Kumar's Janta Cinema, Reengus.",
+    "cast": [
+      {
+        "name": "Ranbir Kapoor",
+        "role": "Lord Rama",
+        "photo": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80"
+      },
+      {
+        "name": "Sai Pallavi",
+        "role": "Goddess Sita",
+        "photo": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
+      },
+      {
+        "name": "Yash",
+        "role": "Ravana",
+        "photo": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80"
+      }
+    ],
+    "pricing": {
+      "prime": 250,
+      "normal": 250
+    }
+  },
+  "bookings": [
+    {
+      "bookingId": "TKT-840231",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "P3-21"
+      ],
+      "totalAmount": 250,
+      "customerName": "darsh",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795352498622",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795352500087",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T13:01:40.088Z"
+    },
+    {
+      "bookingId": "TKT-768762",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "P2-21"
+      ],
+      "totalAmount": 250,
+      "customerName": "pinku",
+      "customerPhone": "9874658951",
+      "cfOrderId": "CF_ORD_1795352175973",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795352177269",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:56:17.270Z"
+    },
+    {
+      "bookingId": "TKT-638857",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "P1-21"
+      ],
+      "totalAmount": 250,
+      "customerName": "Johny",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795351779102",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795351780357",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:49:40.359Z"
+    },
+    {
+      "bookingId": "TKT-947089",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "P1-1"
+      ],
+      "totalAmount": 250,
+      "customerName": "johny",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795351315897",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795351317164",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:41:57.166Z"
+    },
+    {
+      "bookingId": "TKT-835342",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "N1-8"
+      ],
+      "totalAmount": 250,
+      "customerName": "johny",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795351202695",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795351204118",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:40:04.119Z"
+    },
+    {
+      "bookingId": "TKT-106165",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "N1-7"
+      ],
+      "totalAmount": 250,
+      "customerName": "hgfhgg",
+      "customerPhone": "564689413564556",
+      "cfOrderId": "CF_ORD_1795350578974",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795350580349",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:29:40.351Z"
+    },
+    {
+      "bookingId": "TKT-857134",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "N1-6"
+      ],
+      "totalAmount": 250,
+      "customerName": "Navdarsh",
+      "customerPhone": "9829460206",
+      "cfOrderId": "CF_ORD_1795350363240",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795350364653",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:26:04.654Z"
+    },
+    {
+      "bookingId": "TKT-335708",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "N1-2",
+        "N1-3",
+        "N1-4",
+        "N1-5"
+      ],
+      "totalAmount": 1000,
+      "customerName": "Johny Family",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795349972367",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795349979053",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:19:39.054Z"
+    },
+    {
+      "bookingId": "TKT-812657",
+      "movieTitle": "Ramayana",
+      "theaterName": "S. Kumar's Janta Cinema",
+      "date": "2026-11-22",
+      "slot": "03:00 PM - 06:00 PM",
+      "seats": [
+        "N1-1"
+      ],
+      "totalAmount": 250,
+      "customerName": "Johny",
+      "customerPhone": "7014017476",
+      "cfOrderId": "CF_ORD_1795349767133",
+      "cfPaymentId": "CF_SANDBOX_PAY_1795349773405",
+      "status": "CONFIRMED",
+      "createdAt": "2026-11-22T12:16:13.407Z"
+    }
+  ]
+}

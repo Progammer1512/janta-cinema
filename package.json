@@ -1,0 +1,8 @@
+{
+  "name": "janta-cinema-vercel",
+  "private": true,
+  "dependencies": {
+    "axios": "^1.7.7",
+    "mongoose": "^8.7.0"
+  }
+}

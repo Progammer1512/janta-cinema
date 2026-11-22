@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+body {
+  background-color: #111216;
+  color: #f4f4f5;
+}
+
+/* Neumorphic Raised Surface */
+.neu-card {
+  background: linear-gradient(145deg, #16181e, #0e0f13);
+  box-shadow: 8px 8px 18px #07080a, -6px -6px 16px #1d2028;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* Neumorphic Interactive Button (Extruded) */
+.neu-btn {
+  background: linear-gradient(145deg, #171920, #0f1015);
+  box-shadow: 5px 5px 12px #07080a, -4px -4px 10px #1e212a;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.2s ease;
+}
+
+.neu-btn:hover {
+  box-shadow: 3px 3px 8px #07080a, -3px -3px 8px #232732;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* Neumorphic Pressed / Active State (Inset) */
+.neu-pressed {
+  background: #0d0e12;
+  box-shadow: inset 5px 5px 10px #060608, inset -4px -4px 10px #1a1c24;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+/* Skeuomorphic 3D Cinema Seat */
+.seat-3d {
+  position: relative;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #272a34 0%, #181a20 100%);
+  box-shadow: 0 3px 0 #090a0d, inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  border-left: 2px solid #323642;
+  border-right: 2px solid #323642;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seat-3d:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #f59e0b;
+}
+
+.seat-3d-prime {
+  background: linear-gradient(180deg, #3b2d18 0%, #22190c 100%);
+  box-shadow: 0 3px 0 #0d0904, inset 0 1px 1px rgba(251, 191, 36, 0.3);
+  border-left: 2px solid #b45309;
+  border-right: 2px solid #b45309;
+}
+
+.seat-3d-selected {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%) !important;
+  box-shadow: 0 3px 0 #78350f, 0 0 12px rgba(245, 158, 11, 0.5) !important;
+  border-left: 2px solid #fef3c7 !important;
+  border-right: 2px solid #fef3c7 !important;
+  color: #09090b !important;
+  transform: translateY(-2px);
+}
+
+.seat-3d-booked {
+  background: #121317 !important;
+  box-shadow: inset 2px 2px 4px #08080a !important;
+  border-color: #1c1e24 !important;
+  color: #3f3f46 !important;
+}
+
+/* Skeuomorphic Perforated Ticket Cutouts */
+.ticket-stub {
+  position: relative;
+  background: linear-gradient(135deg, #1b1813 0%, #121318 50%, #1a1610 100%);
+}
