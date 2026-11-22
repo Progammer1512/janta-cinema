@@ -90,9 +90,14 @@ const handleSaveAdmin = async (e) => {
     e.preventDefault();
     // Agar user ne sirf filename likha hai (jaise movie-poster.jpg), to aage '/' laga dein
     let cleanPoster = (editForm.posterUrl || '').trim();
-    if (cleanPoster && !cleanPoster.startsWith('http') && !cleanPoster.startsWith('/')) {
-      cleanPoster = '/' + cleanPoster;
-    }
+    if (
+   cleanPoster &&
+   !cleanPoster.startsWith('http') &&
+   !cleanPoster.startsWith('/') &&
+   !cleanPoster.startsWith('data:image')
+ ) {
+   cleanPoster = '/' + cleanPoster;
+ }
     const payload = { ...editForm, posterUrl: cleanPoster || '/movie-poster.jpg' };
 
     try {
@@ -164,6 +169,28 @@ const handleSaveAdmin = async (e) => {
                 ✓ Updated Live!
               </span>
             )}
+          </div>
+
+<div className="neu-pressed rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold text-white">Online Ticket Booking Status</p>
+              <p className="text-xs text-zinc-400">
+                {editForm.bookingOpen
+                  ? 'LIVE: Customers can book tickets right now.'
+                  : 'PAUSED: Showcasing movie only. Customers see "Tickets cannot be booked" message.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditForm({ ...editForm, bookingOpen: !editForm.bookingOpen })}
+              className={`px-5 py-2.5 rounded-xl font-extrabold text-xs transition cursor-pointer ${
+                editForm.bookingOpen
+                  ? 'bg-emerald-500 text-zinc-950 shadow-lg'
+                  : 'bg-red-500/20 text-red-400 border border-red-500/40'
+              }`}
+            >
+              {editForm.bookingOpen ? '● BOOKING OPEN (Click to Stop)' : '○ BOOKING CLOSED (Click to Start)'}
+            </button>
           </div>
 
           <div className="grid md:grid-cols-3 gap-4">

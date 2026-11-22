@@ -32,6 +32,7 @@ const movieSchema = new mongoose.Schema({
   pricing: {
     prime: { type: Number, default: 250 },
     normal: { type: Number, default: 250 },
+    bookingOpen: { type: Boolean, default: false },
   },
 }, { timestamps: true });
 

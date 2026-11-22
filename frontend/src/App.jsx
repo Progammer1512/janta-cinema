@@ -59,6 +59,7 @@ export default function App() {
   const [loadingPay, setLoadingPay] = useState(false);
   const [sandboxModal, setSandboxModal] = useState(null);
   const [confirmedTicket, setConfirmedTicket] = useState(null);
+  const [bookingClosedNotice, setBookingClosedNotice] = useState(false);
 
   const fetchMovieData = async () => {
     try {
@@ -138,8 +139,12 @@ export default function App() {
       customerPhone: customer.phone.trim(),
     };
 
-    try {
-      setLoadingPay(true);
+   try {
+    if (!movie.bookingOpen) {
+      setBookingClosedNotice(true);
+      return;
+    }
+    setLoadingPay(true);
       const orderRes = await axios.post(`${API}/payment/create-order`, {
         amount: totalAmount,
         date: selectedDate,
@@ -237,7 +242,13 @@ export default function App() {
 
           <a
             href="#book-now"
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-xs sm:text-sm shadow-[0_6px_20px_rgba(245,158,11,0.3)] transition"
+            onClick={(e) => {
+              if (!movie.bookingOpen) {
+                e.preventDefault();
+                setBookingClosedNotice(true);
+              }
+            }}
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 font-extrabold text-sm shadow-lg transition cursor-pointer"
           >
             Book Tickets • ₹{ticketRate}
           </a>
@@ -734,6 +745,34 @@ export default function App() {
         © {new Date().getFullYear()} {movie.theaterName} (Since 1981) • {movie.city} • Crafted by{' '}
         <span className="text-amber-400 font-semibold">67 Technologies</span>
       </footer>
+      {bookingClosedNotice && (
+     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+       <div className="neu-card rounded-3xl p-7 max-w-md w-full text-center space-y-4 border border-amber-500/30">
+         <div className="w-14 h-14 rounded-2xl neu-pressed text-amber-400 flex items-center justify-center mx-auto text-2xl font-bold">
+           !
+         </div>
+         <h3 className="text-xl font-extrabold text-white">
+           Tickets Cannot Be Booked
+         </h3>
+         <p className="text-base font-bold text-amber-400">
+           टिकट अभी बुक नहीं की जा सकती है।
+         </p>
+         <p className="text-xs text-zinc-400 leading-relaxed">
+           This movie was previously screened at {movie.theaterName} and is currently displayed for showcase only. Online booking will open once the next show is scheduled by the cinema.
+           <br />
+           <span className="text-zinc-300 mt-1 block">
+             यह फिल्म पहले थिएटर में प्रदर्शित की जा चुकी है। नया शो शुरू होने पर बुकिंग पुनः चालू की जाएगी।
+           </span>
+         </p>
+         <button
+           onClick={() => setBookingClosedNotice(false)}
+           className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-sm cursor-pointer"
+         >
+           OK / ठीक है
+         </button>
+       </div>
+     </div>
+   )}
     </div>
   );
 }
