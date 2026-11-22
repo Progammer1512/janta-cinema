@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Lock, LayoutDashboard, LogOut } from 'lucide-react';
+import { Lock, LayoutDashboard, LogOut, Upload } from 'lucide-react';
 
 const API = '/api';
 
@@ -64,6 +64,27 @@ export default function AdminPortal({ movie, setMovie }) {
       </div>
     );
   }
+
+  const handlePosterFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 650;
+        const scale = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setEditForm((prev) => ({ ...prev, posterUrl: canvas.toDataURL('image/jpeg', 0.82) }));
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
 
 const handleSaveAdmin = async (e) => {
     e.preventDefault();
@@ -165,7 +186,16 @@ const handleSaveAdmin = async (e) => {
               />
             </div>
             <div>
-  <label className="text-xs text-zinc-400 block mb-1.5">Poster Image (from public/ folder)</label>
+  <label className="mt-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl neu-btn text-amber-400 font-bold text-xs cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                Upload Poster from Folder
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePosterFileUpload}
+                  className="hidden"
+                />
+              </label>
   <input
     type="text"
     placeholder="/movie-poster.jpg"
