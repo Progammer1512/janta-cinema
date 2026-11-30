@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import AdminPortal from './AdminPortal';
 import TicketVerify from './TicketVerify';
+import CinemaCopilotWidget from './CinemaCopilotWidget';
 
 const API = '/api';
 
@@ -773,6 +774,11 @@ export default function App() {
        </div>
      </div>
    )}
+   <CinemaCopilotWidget
+        selectedDate={selectedDate}
+        selectedSlot={selectedSlot}
+        theaterName={movie.theaterName}
+      />
     </div>
   );
 }

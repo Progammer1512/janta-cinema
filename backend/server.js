@@ -214,5 +214,105 @@ app.patch('/api/ticket/:bookingId/checkin', function(req, res) {
   res.json({ success: true, ticket: db.bookings[idx] });
 });
 
+// 7. MCP Tool Discovery & Execution + Cinema Agent Chat
+app.get('/api/mcp/tools', (req, res) => {
+  res.json({
+    server: '67technologies-cinema-mcp',
+    version: '1.0.0',
+    tools: [
+      { name: 'getShowInfo', description: 'Get current movie, 5 fixed slots, pricing, and booking status.' },
+      { name: 'getSeatAvailability', description: 'Get available seats out of 500 for date and slot.' },
+      { name: 'checkBookingStatus', description: 'Verify ticket status by bookingId (TKT-XXXXXX).' },
+    ],
+  });
+});
+
+app.post('/api/mcp/execute', (req, res) => {
+  const { tool, arguments: args = {} } = req.body || {};
+  const db = readDB();
+  const rate = db.movie?.pricing?.prime ?? db.movie?.pricing?.recliner ?? 250;
+
+  if (tool === 'getShowInfo') {
+    return res.json({
+      ok: true,
+      data: {
+        theaterName: db.movie.theaterName,
+        city: db.movie.city,
+        title: db.movie.title,
+        ticketRate: rate,
+        bookingOpen: Boolean(db.movie.bookingOpen),
+        slots: FIXED_SLOTS,
+      },
+    });
+  }
+
+  if (tool === 'getSeatAvailability') {
+    const targetDate = args.date || new Date().toISOString().split('T')[0];
+    const targetSlot = args.slot || FIXED_SLOTS[2];
+    const bookedCount = db.bookings
+      .filter((b) => b.date === targetDate && b.slot === targetSlot && b.status === 'CONFIRMED')
+      .reduce((sum, b) => sum + (b.seats?.length || 0), 0);
+    return res.json({
+      ok: true,
+      data: { date: targetDate, slot: targetSlot, totalSeats: 500, bookedSeats: bookedCount, availableSeats: 500 - bookedCount },
+    });
+  }
+
+  if (tool === 'checkBookingStatus') {
+    const id = String(args.bookingId || '').trim().toUpperCase();
+    const ticket = db.bookings.find((b) => b.bookingId.toUpperCase() === id);
+    if (!ticket) return res.status(404).json({ ok: false, error: 'Ticket not found: ' + id });
+    return res.json({ ok: true, data: ticket });
+  }
+
+  return res.status(400).json({ ok: false, error: 'Unknown MCP tool: ' + tool });
+});
+
+app.post('/api/agent/chat', (req, res) => {
+  const { message = '', date, slot } = req.body || {};
+  const q = String(message).trim();
+  const lower = q.toLowerCase();
+  const db = readDB();
+  const rate = db.movie?.pricing?.prime ?? db.movie?.pricing?.recliner ?? 250;
+  const isOpen = Boolean(db.movie?.bookingOpen);
+
+  const tktMatch = q.match(/TKT-\d+/i);
+  if (tktMatch) {
+    const id = tktMatch[0].toUpperCase();
+    const ticket = db.bookings.find((b) => b.bookingId.toUpperCase() === id);
+    if (!ticket) {
+      return res.json({ mode: 'MCP_DB_LOOKUP', reply: `Ticket ${id} नहीं मिला। कृपया सही Ticket ID जांचें।` });
+    }
+    return res.json({
+      mode: 'MCP_DB_LOOKUP',
+      reply: `✅ Ticket ${ticket.bookingId} Confirmed!\n• Movie: ${ticket.movieTitle}\n• Date & Show: ${ticket.date} (${ticket.slot})\n• Seats: ${ticket.seats.join(', ')}`,
+    });
+  }
+
+  if (lower.includes('refund') || lower.includes('cancel') || lower.includes('रद्द') || lower.includes('रिफंड')) {
+    return res.json({
+      mode: 'DETERMINISTIC_POLICY',
+      reply: `📋 Policy Rule: कन्फर्म हो चुके टिकट पर ऑनलाइन कैंसलेशन या रिफंड उपलब्ध नहीं है।`,
+    });
+  }
+
+  if (lower.includes('seat') || lower.includes('khali') || lower.includes('available') || lower.includes('सीट') || lower.includes('खाली')) {
+    const targetDate = date || new Date().toISOString().split('T')[0];
+    const targetSlot = slot || FIXED_SLOTS[2];
+    const bookedCount = db.bookings
+      .filter((b) => b.date === targetDate && b.slot === targetSlot && b.status === 'CONFIRMED')
+      .reduce((sum, b) => sum + (b.seats?.length || 0), 0);
+    return res.json({
+      mode: 'MCP_DB_LOOKUP',
+      reply: `🎟️ Live Seat Status (${targetDate} • ${targetSlot}):\n• Available Seats: ${500 - bookedCount} / 500\n• Ticket Rate: ₹${rate} Flat\n• Booking: ${isOpen ? 'OPEN' : 'Showcase Only'}`,
+    });
+  }
+
+  return res.json({
+    mode: 'MCP_DB_LOOKUP',
+    reply: `🎬 ${db.movie.theaterName} में "${db.movie.title}" के 5 डेली शो हैं: ${FIXED_SLOTS.join(' | ')} (₹${rate} Flat)। आप सीट उपलब्धता, पॉलिसी या Ticket ID पूछ सकते हैं!`,
+  });
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, function() { console.log('Backend running on http://localhost:' + PORT); });

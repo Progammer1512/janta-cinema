@@ -209,6 +209,163 @@ module.exports = async (req, res) => {
       return res.json({ success: true, ticket });
     }
 
+    // 9. GET /api/mcp/tools (Microsoft Copilot Studio / MCP Tool Discovery)
+    if (req.method === 'GET' && url === '/api/mcp/tools') {
+      return res.json({
+        server: '67technologies-cinema-mcp',
+        version: '1.0.0',
+        tools: [
+          {
+            name: 'getShowInfo',
+            description: 'Get currently screening movie, 5 fixed daily show timings, ticket rate, and bookingOpen status.',
+            inputSchema: { type: 'object', properties: {} },
+          },
+          {
+            name: 'getSeatAvailability',
+            description: 'Check booked and available seat count out of 500 seats for a given date (YYYY-MM-DD) and slot.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                date: { type: 'string', description: 'Show date in YYYY-MM-DD format' },
+                slot: { type: 'string', description: 'Exact show slot string' },
+              },
+              required: ['date', 'slot'],
+            },
+          },
+          {
+            name: 'checkBookingStatus',
+            description: 'Verify a confirmed ticket using bookingId (e.g., TKT-123456).',
+            inputSchema: {
+              type: 'object',
+              properties: { bookingId: { type: 'string' } },
+              required: ['bookingId'],
+            },
+          },
+        ],
+      });
+    }
+
+    // 10. POST /api/mcp/execute (Scoped MCP Tool Execution)
+    if (req.method === 'POST' && url === '/api/mcp/execute') {
+      const { tool, arguments: args = {} } = req.body || {};
+
+      if (tool === 'getShowInfo') {
+        const movie = await Movie.findOne().sort({ updatedAt: -1 });
+        return res.json({
+          ok: true,
+          data: {
+            theaterName: movie.theaterName,
+            city: movie.city,
+            title: movie.title,
+            duration: movie.duration,
+            language: movie.language,
+            certificate: movie.certificate,
+            ticketRate: movie.pricing?.prime ?? 250,
+            bookingOpen: Boolean(movie.pricing?.bookingOpen),
+            slots: FIXED_SLOTS,
+          },
+        });
+      }
+
+      if (tool === 'getSeatAvailability') {
+        const targetDate = args.date || new Date().toISOString().split('T')[0];
+        const targetSlot = args.slot || FIXED_SLOTS[2];
+        const bookings = await Booking.find({ date: targetDate, slot: targetSlot, status: 'CONFIRMED' });
+        const bookedCount = bookings.reduce((sum, b) => sum + (b.seats?.length || 0), 0);
+        return res.json({
+          ok: true,
+          data: {
+            date: targetDate,
+            slot: targetSlot,
+            totalSeats: 500,
+            bookedSeats: bookedCount,
+            availableSeats: Math.max(0, 500 - bookedCount),
+          },
+        });
+      }
+
+      if (tool === 'checkBookingStatus') {
+        const id = String(args.bookingId || '').trim().toUpperCase();
+        const ticket = await Booking.findOne({ bookingId: id });
+        if (!ticket) return res.status(404).json({ ok: false, error: 'Ticket not found: ' + id });
+        return res.json({
+          ok: true,
+          data: {
+            bookingId: ticket.bookingId,
+            movieTitle: ticket.movieTitle,
+            date: ticket.date,
+            slot: ticket.slot,
+            seats: ticket.seats,
+            status: ticket.status,
+            checkedIn: ticket.checkedIn,
+          },
+        });
+      }
+
+      return res.status(400).json({ ok: false, error: 'Unknown MCP tool: ' + tool });
+    }
+
+    // 11. POST /api/agent/chat (Bilingual Deterministic + Live DB Cinema Copilot)
+    if (req.method === 'POST' && url === '/api/agent/chat') {
+      const { message = '', date, slot } = req.body || {};
+      const q = String(message).trim();
+      const lower = q.toLowerCase();
+      const movie = await Movie.findOne().sort({ updatedAt: -1 });
+      const rate = movie?.pricing?.prime ?? 250;
+      const isOpen = Boolean(movie?.pricing?.bookingOpen);
+
+      // A. Ticket ID lookup (e.g. TKT-123456)
+      const tktMatch = q.match(/TKT-\d+/i);
+      if (tktMatch) {
+        const id = tktMatch[0].toUpperCase();
+        const ticket = await Booking.findOne({ bookingId: id });
+        if (!ticket) {
+          return res.json({
+            mode: 'MCP_DB_LOOKUP',
+            reply: `Ticket ${id} नहीं मिला। कृपया सही Ticket ID (जैसे TKT-123456) जांचें। / Ticket ${id} was not found.`,
+          });
+        }
+        return res.json({
+          mode: 'MCP_DB_LOOKUP',
+          reply: `✅ Ticket ${ticket.bookingId} Confirmed!\n• Movie: ${ticket.movieTitle}\n• Date & Show: ${ticket.date} (${ticket.slot})\n• Seats: ${ticket.seats.join(', ')}\n• Gate Check-In: ${ticket.checkedIn ? 'Checked In' : 'Pending'}`,
+        });
+      }
+
+      // B. Deterministic Policy Rules (Refund / Cancellation / Address / Food)
+      if (lower.includes('refund') || lower.includes('cancel') || lower.includes('रद्द') || lower.includes('रिफंड')) {
+        return res.json({
+          mode: 'DETERMINISTIC_POLICY',
+          reply: `📋 Policy Rule: कन्फर्म हो चुके टिकट पर ऑनलाइन कैंसलेशन या रिफंड उपलब्ध नहीं है। किसी तकनीकी सहायता के लिए शो से 30 मिनट पहले बॉक्स ऑफिस काउंटर पर संपर्क करें।`,
+        });
+      }
+
+      if (lower.includes('location') || lower.includes('address') || lower.includes('kaha') || lower.includes('कहाँ') || lower.includes('पता')) {
+        return res.json({
+          mode: 'DETERMINISTIC_POLICY',
+          reply: `📍 ${movie.theaterName} (Since 1981) — ${movie.city}। 500-सीट का विशाल सिंगल-स्क्रीन ऑडिटोरियम।`,
+        });
+      }
+
+      // C. Live Seat Availability via DB
+      if (lower.includes('seat') || lower.includes('khali') || lower.includes('available') || lower.includes('सीट') || lower.includes('खाली')) {
+        const targetDate = date || new Date().toISOString().split('T')[0];
+        const targetSlot = slot || FIXED_SLOTS[2];
+        const bookings = await Booking.find({ date: targetDate, slot: targetSlot, status: 'CONFIRMED' });
+        const bookedCount = bookings.reduce((sum, b) => sum + (b.seats?.length || 0), 0);
+        const avail = Math.max(0, 500 - bookedCount);
+        return res.json({
+          mode: 'MCP_DB_LOOKUP',
+          reply: `🎟️ Live Seat Status (${targetDate} • ${targetSlot}):\n• Available Seats: ${avail} / 500\n• Booked: ${bookedCount}\n• Ticket Rate: ₹${rate} Flat\n• Booking Status: ${isOpen ? 'OPEN (आप अभी सीट चुनकर बुक कर सकते हैं)' : 'SHOWCASE ONLY (नया शो शेड्यूल होने पर बुकिंग खुलेगी)'}`,
+        });
+      }
+
+      // D. Default Show & Timing Overview
+      return res.json({
+        mode: 'MCP_DB_LOOKUP',
+        reply: `🎬 ${movie.theaterName} में अभी "${movie.title}" (${movie.language}, ${movie.duration}) प्रदर्शित हो रही है।\n• Ticket Price: ₹${rate} Flat (Prime Box & Lower Stall)\n• 5 Daily Shows: ${FIXED_SLOTS.join(' | ')}\n• Booking Status: ${isOpen ? 'OPEN' : 'Showcase Only'}\n\nआप मुझसे सीट उपलब्धता, रिफंड पॉलिसी, या अपना Ticket ID (TKT-XXXXXX) पूछ सकते हैं!`,
+      });
+    }
+
     return res.status(404).json({ error: 'API route not found' });
   } catch (err) {
     return res.status(500).json({ error: err.message });
